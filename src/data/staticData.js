@@ -1,0 +1,222 @@
+export const currentPatient = {
+    id: "p1",
+    name: "Maria Silva",
+    age: 72,
+    conditions: [
+        "Hipertensão arterial",
+        "Diabetes tipo 2",
+        "Artrose leve no joelho",
+    ],
+    allergies: ["Penicilina", "Anti-inflamatórios (AINEs)"],
+    bloodType: "A+",
+    emergencyContact: {
+        name: "Ana Silva",
+        phone: "(11) 99874-3210",
+        relation: "Filha",
+    },
+    lastSync: "2026-09-28T07:42:00",
+}
+
+export const patients = [
+    currentPatient,
+    {
+        id: "p2",
+        name: "João Ferreira",
+        age: 78,
+        conditions: ["Insuficiência cardíaca leve", "Hipertensão"],
+        allergies: ["Sulfa"],
+        bloodType: "O-",
+        emergencyContact: {
+            name: "Pedro Ferreira",
+            phone: "(11) 97654-3210",
+            relation: "Filho",
+        },
+        lastSync: "2026-09-28T06:15:00",
+    },
+    {
+        id: "p3",
+        name: "Luzia Andrade",
+        age: 68,
+        conditions: ["Hipotireoidismo", "Osteoporose"],
+        allergies: [],
+        bloodType: "B+",
+        emergencyContact: {
+            name: "Carla Andrade",
+            phone: "(11) 96543-2100",
+            relation: "Sobrinha",
+        },
+        lastSync: "2026-09-27T22:30:00",
+    },
+]
+
+export const medications = [
+    {
+        id: "m1",
+        name: "Losartana",
+        dosage: "50mg",
+        times: ["08:00", "20:00"],
+        frequency: "Duas vezes ao dia",
+        color: "#462D77",
+    },
+    {
+        id: "m2",
+        name: "Metformina",
+        dosage: "850mg",
+        times: ["12:00"],
+        frequency: "Uma vez ao dia",
+        color: "#C93851",
+    },
+    {
+        id: "m3",
+        name: "AAS",
+        dosage: "100mg",
+        times: ["08:00"],
+        frequency: "Uma vez ao dia",
+        color: "#998DC4",
+    },
+    {
+        id: "m4",
+        name: "Levotiroxina",
+        dosage: "50mcg",
+        times: ["07:00"],
+        frequency: "Em jejum, toda manhã",
+        color: "#AC6ABA",
+    },
+]
+
+export const todayReminders = [
+    {
+        id: "r1",
+        time: "07:00",
+        type: "medication",
+        label: "Levotiroxina 50mcg",
+        medicationId: "m4",
+        status: "done",
+    },
+    {
+        id: "r2",
+        time: "08:00",
+        type: "medication",
+        label: "Losartana 50mg",
+        medicationId: "m1",
+        status: "done",
+    },
+    {
+        id: "r3",
+        time: "08:00",
+        type: "medication",
+        label: "AAS 100mg",
+        medicationId: "m3",
+        status: "done",
+    },
+    {
+        id: "r4",
+        time: "09:00",
+        type: "water",
+        label: "Beber água (200ml)",
+        status: "done",
+    },
+    {
+        id: "r5",
+        time: "10:00",
+        type: "measurement",
+        label: "Medir pressão arterial",
+        status: "pending",
+    },
+    {
+        id: "r6",
+        time: "12:00",
+        type: "medication",
+        label: "Metformina 850mg",
+        medicationId: "m2",
+        status: "pending",
+    },
+    {
+        id: "r7",
+        time: "13:00",
+        type: "water",
+        label: "Beber água (200ml)",
+        status: "pending",
+    },
+    {
+        id: "r8",
+        time: "15:00",
+        type: "measurement",
+        label: "Medir glicemia",
+        status: "pending",
+    },
+    {
+        id: "r9",
+        time: "18:00",
+        type: "water",
+        label: "Beber água (200ml)",
+        status: "pending",
+    },
+    {
+        id: "r10",
+        time: "20:00",
+        type: "medication",
+        label: "Losartana 50mg",
+        medicationId: "m1",
+        status: "pending",
+    },
+]
+
+export const measurementHistory = [
+    { date: "2026-09-01", systolic: 142, diastolic: 88, glucose: 132 },
+    { date: "2026-09-03", systolic: 138, diastolic: 85, glucose: 118 },
+    { date: "2026-09-05", systolic: 135, diastolic: 84, glucose: 124 },
+    { date: "2026-09-08", systolic: 140, diastolic: 87, glucose: 145 },
+    { date: "2026-09-10", systolic: 132, diastolic: 82, glucose: 110 },
+    { date: "2026-09-12", systolic: 128, diastolic: 80, glucose: 108 },
+    { date: "2026-09-15", systolic: 136, diastolic: 84, glucose: 119 },
+    { date: "2026-09-17", systolic: 130, diastolic: 81, glucose: 115 },
+    { date: "2026-09-19", systolic: 133, diastolic: 83, glucose: 122 },
+    { date: "2026-09-22", systolic: 127, diastolic: 79, glucose: 105 },
+    { date: "2026-09-24", systolic: 131, diastolic: 82, glucose: 112 },
+    { date: "2026-09-26", systolic: 129, diastolic: 80, glucose: 109 },
+    { date: "2026-09-28", systolic: 134, diastolic: 83, glucose: 118 },
+]
+
+export const careTeam = [
+    {
+        id: "c1",
+        name: "Ana Silva",
+        role: "Familiar",
+        relation: "Filha",
+        email: "ana.silva@email.com",
+        phone: "(11) 99874-3210",
+        permission: "total",
+        avatar: "AS",
+    },
+    {
+        id: "c2",
+        name: "Dr. Carlos Mendes",
+        role: "Médico",
+        relation: "Cardiologista",
+        email: "dr.carlos@clinica.com",
+        phone: "(11) 3245-6789",
+        permission: "leitura",
+        avatar: "CM",
+    },
+    {
+        id: "c3",
+        name: "Roberta Lima",
+        role: "Cuidadora",
+        relation: "Cuidadora profissional",
+        email: "roberta.lima@cuidar.com",
+        phone: "(11) 97812-3456",
+        permission: "rotina",
+        avatar: "RL",
+    },
+]
+
+export const dailyReports = [
+    { date: "2026-09-28", total: 9, done: 4, missed: 0, pending: 5 },
+    { date: "2026-09-27", total: 9, done: 9, missed: 0, pending: 0 },
+    { date: "2026-09-26", total: 9, done: 8, missed: 1, pending: 0 },
+    { date: "2026-09-25", total: 9, done: 7, missed: 2, pending: 0 },
+    { date: "2026-09-24", total: 9, done: 9, missed: 0, pending: 0 },
+    { date: "2026-09-23", total: 9, done: 9, missed: 0, pending: 0 },
+    { date: "2026-09-22", total: 9, done: 6, missed: 3, pending: 0 },
+]

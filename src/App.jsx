@@ -1,18 +1,30 @@
-import './App.css'
-import Dashboard from "./screens/Dashboard.jsx";
+import { useState } from "react"
+import "./App.css"
+import AuthScreen from "./screens/AuthScreen.jsx"
+import Dashboard from "./screens/Dashboard.jsx"
+import { authService } from "./services/authService.js"
 
-function App() {
+export default function App() {
+    // Inicia sempre deslogado para que o Login seja sempre a primeira página
+    const [session, setSession] = useState(null)
 
-  return (
-      <div
-          style={{
-              minHeight: "100vh",
-              background: "#FBF9FD",
-          }}
-      >
-          <Dashboard />
-      </div>
-  )
+    const handleLogout = () => {
+        authService.logout()
+        setSession(null)
+    }
+
+    return (
+        <div
+            style={{
+                minHeight: "100vh",
+                background: "#FBF9FD",
+            }}
+        >
+            {!session ? (
+                <AuthScreen onAuthenticated={(nextSession) => setSession(nextSession)} />
+            ) : (
+                <Dashboard session={session} onLogout={handleLogout} />
+            )}
+        </div>
+    )
 }
-
-export default App

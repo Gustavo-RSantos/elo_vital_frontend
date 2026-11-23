@@ -8,6 +8,7 @@ import {
     Download,
 } from "lucide-react"
 import BrandLogo from "../../components/ui/BrandLogo.jsx"
+import {exportMedicalFileDocument} from "../../utils/exportDocuments.js";
 
 export default function FichaMedica({ patient, overview }) {
     const medications = overview?.medications ?? []
@@ -17,6 +18,13 @@ export default function FichaMedica({ patient, overview }) {
         name: "Não informado",
         relation: "Contato",
         phone: "—",
+    }
+
+    const handleExportMedicalFile = () => {
+        exportMedicalFileDocument({
+            patient,
+            medications,
+        })
     }
 
     return (
@@ -58,7 +66,7 @@ export default function FichaMedica({ patient, overview }) {
                 >
                     <button
                         type="button"
-                        onClick={() => window.print()}
+                        onClick={handleExportMedicalFile}
                         style={{
                             padding: "10px 18px",
                             background: "#fff",
@@ -77,9 +85,10 @@ export default function FichaMedica({ patient, overview }) {
                     >
                         <Printer size={16} /> Imprimir
                     </button>
+
                     <button
                         type="button"
-                        onClick={() => window.print()}
+                        onClick={handleExportMedicalFile}
                         style={{
                             padding: "10px 18px",
                             background: "#C93851",

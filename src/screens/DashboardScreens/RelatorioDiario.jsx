@@ -9,6 +9,8 @@ import {
     ClipboardList,
 } from "lucide-react"
 
+import { exportDailyReportDocument } from "../../utils/exportDocuments.js";
+
 export default function RelatorioDiario({ patient, overview }) {
     const dailyReports = overview?.dailyReports ?? []
     const todayReminders = overview?.reminders ?? []
@@ -277,7 +279,14 @@ export default function RelatorioDiario({ patient, overview }) {
 
                 <button
                     type="button"
-                    onClick={() => window.print()}
+                    onClick={() =>
+                        exportDailyReportDocument({
+                            patient,
+                            report,
+                            activities: todayReminders,
+                            isToday,
+                        })
+                    }
                     style={{
                         marginLeft: 20,
                         padding: "9px 18px",

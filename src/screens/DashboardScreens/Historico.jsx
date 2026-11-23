@@ -21,6 +21,8 @@ import {
     Download,
 } from "lucide-react"
 
+import {exportHealthHistoryDocument} from "../../utils/exportDocuments.js";
+
 export default function Historico({ patient, overview }) {
     const [period, setPeriod] = useState("30d")
     const [view, setView] = useState("both")
@@ -65,6 +67,27 @@ export default function Historico({ patient, overview }) {
 
     const sysDiff = latest && prev ? latest.systolic - prev.systolic : 0
     const glucDiff = latest && prev ? latest.glucose - prev.glucose : 0
+
+    const periodLabels = {
+        "7d": "Últimos 7 dias",
+        "30d": "Últimos 30 dias",
+        all: "Todo o período",
+    }
+
+    const viewLabels = {
+        both: "Pressão e Glicemia",
+        pressure: "Pressão arterial",
+        glucose: "Glicemia",
+    }
+
+    const handleExportHistory = () => {
+        exportHealthHistoryDocument({
+            patient,
+            measurements: filtered,
+            periodLabel: periodLabels[period] || "Período selecionado",
+            viewLabel: viewLabels[view] || "Todos os registros",
+        })
+    }
 
     return (
         <div style={{ maxWidth: 1000 }}>
@@ -182,7 +205,7 @@ export default function Historico({ patient, overview }) {
 
                 <button
                     type="button"
-                    onClick={() => window.print()}
+                    onClick={handleExportHistory}
                     style={{
                         padding: "9px 18px",
                         background: "#C93851",

@@ -15,7 +15,7 @@ export function PatientProvider({ children }) {
     const [selectedPatientId, setSelectedPatientId] = useState(null)
     const [overview, setOverview] = useState(() => new PatientOverviewModel())
     const [loadingPatients, setLoadingPatients] = useState(true)
-    const [loadingOverview, setLoadingOverview] = useState(true)
+    const [loadingOverview, setLoadingOverview] = useState(false)
     const [error, setError] = useState(null)
 
     const loadPatients = useCallback(async () => {
@@ -25,7 +25,12 @@ export function PatientProvider({ children }) {
             const list = await patientsService.listPatients()
             setPatients(list)
             if (list.length > 0) {
-                setSelectedPatientId((prev) => prev || list[0].id)
+                setSelectedPatientId((prev) =>
+                    prev && list.some((p) => p.id === prev) ? prev : list[0].id
+                )
+            } else {
+                setSelectedPatientId(null)
+                setOverview(new PatientOverviewModel())
             }
         } catch (err) {
             setError(err?.message || "Erro ao carregar lista de pacientes.")
@@ -35,7 +40,10 @@ export function PatientProvider({ children }) {
     }, [])
 
     const loadOverview = useCallback(async (patientId) => {
-        if (!patientId) return
+        if (!patientId) {
+            setLoadingOverview(false)
+            return
+        }
         try {
             setLoadingOverview(true)
             setError(null)
@@ -59,34 +67,26 @@ export function PatientProvider({ children }) {
     }, [selectedPatientId, loadOverview])
 
     const selectedPatient =
-        patients.find((p) => p.id === selectedPatientId) || overview.patient
+        patients.find((p) => p.id === selectedPatientId) ||
+        (selectedPatientId ? overview.patient : null)
 
-    const toggleReminderStatus = async (reminderId) => {
-        const target = overview.reminders.find((r) => r.id === reminderId)
-        if (!target) return
-
-        const nextStatus = target.status === "done" ? "pending" : "done"
-
-        // Atualização otimista na interface
-        setOverview((prev) => ({
-            ...prev,
-            reminders: prev.reminders.map((r) =>
-                r.id === reminderId ? { ...r, status: nextStatus } : r,
-            ),
-        }))
-
-        try {
-            await patientsService.updateReminderStatus(reminderId, nextStatus)
-        } catch (err) {
-            // Reverte caso a API falhe
-            setOverview((prev) => ({
-                ...prev,
-                reminders: prev.reminders.map((r) =>
-                    r.id === reminderId ? { ...r, status: target.status } : r,
-                ),
-            }))
-            setError(err?.message || "Não foi possível atualizar o lembrete.")
+    const createPatient = async (patientData) => {
+        const created = await patientsService.createPatient(patientData)
+        await loadPatients()
+        if (created?.id) {
+            setSelectedPatientId(created.id)
         }
+        return created
+    }
+
+    const addPatientAllergy = async (patientId, allergyName) => {
+        await patientsService.addAllergy(patientId, allergyName)
+        await Promise.all([loadPatients(), loadOverview(patientId)])
+    }
+
+    const addPatientMedication = async (patientId, medication) => {
+        await patientsService.addMedication(patientId, medication)
+        await loadOverview(patientId)
     }
 
     return (
@@ -99,8 +99,13 @@ export function PatientProvider({ children }) {
                 overview,
                 loading: loadingPatients || loadingOverview,
                 error,
-                refresh: () => loadOverview(selectedPatientId),
-                toggleReminderStatus,
+                refresh: () => {
+                    loadPatients()
+                    if (selectedPatientId) loadOverview(selectedPatientId)
+                },
+                createPatient,
+                addPatientAllergy,
+                addPatientMedication,
             }}
         >
             {children}

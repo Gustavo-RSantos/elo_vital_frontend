@@ -6,11 +6,22 @@ import {
     User,
     Printer,
     Download,
+    X,
 } from "lucide-react"
 import BrandLogo from "../../components/ui/BrandLogo.jsx"
-import {exportMedicalFileDocument} from "../../utils/exportDocuments.js";
+import { useState } from "react"
+import { Plus } from "lucide-react"
+import { usePatientData } from "../../context/PatientContext.jsx"
+import { exportMedicalFileDocument } from "../../utils/exportDocuments.js"
 
 export default function FichaMedica({ patient, overview }) {
+    const { addPatientAllergy, addPatientMedication } = usePatientData()
+    const [newMed, setNewMed] = useState({ name: "", dosage: "", doctor: "", times: [""] })
+    const [savingMed, setSavingMed] = useState(false)
+    const [medError, setMedError] = useState("")
+    const [newAllergy, setNewAllergy] = useState("")
+    const [savingAllergy, setSavingAllergy] = useState(false)
+    const [allergyError, setAllergyError] = useState("")
     const medications = overview?.medications ?? []
     const conditions = patient?.conditions ?? []
     const allergies = patient?.allergies ?? []
@@ -25,6 +36,16 @@ export default function FichaMedica({ patient, overview }) {
             patient,
             medications,
         })
+    }
+
+    const medInputStyle = {
+        height: 38,
+        padding: "0 12px",
+        borderRadius: 10,
+        border: "1.5px solid #E4DDF0",
+        background: "#FBF9FD",
+        fontSize: 13,
+        color: "#11134C",
     }
 
     return (
@@ -276,7 +297,7 @@ export default function FichaMedica({ patient, overview }) {
 
                     <Section icon={AlertTriangle} title="Alergias">
                         {allergies.length > 0 ? (
-                            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
+                            <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 12 }}>
                                 {allergies.map((a) => (
                                     <div
                                         key={a}
@@ -309,11 +330,77 @@ export default function FichaMedica({ patient, overview }) {
                                     fontSize: 14,
                                     color: "#55507A",
                                     fontStyle: "italic",
-                                    margin: 0,
+                                    margin: "0 0 12px",
                                 }}
                             >
                                 Nenhuma alergia registrada
                             </p>
+                        )}
+
+                        {patient?.id && (
+                            <form
+                                onSubmit={async (e) => {
+                                    e.preventDefault()
+                                    const trimmed = newAllergy.trim()
+                                    if (!trimmed) return
+                                    try {
+                                        setSavingAllergy(true)
+                                        setAllergyError("")
+                                        await addPatientAllergy(patient.id, trimmed)
+                                        setNewAllergy("")
+                                    } catch (err) {
+                                        setAllergyError(err?.message || "Erro ao salvar alergia.")
+                                    } finally {
+                                        setSavingAllergy(false)
+                                    }
+                                }}
+                                style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}
+                            >
+                                <input
+                                    type="text"
+                                    placeholder="Adicionar nova alergia (ex.: Dipirona)"
+                                    value={newAllergy}
+                                    onChange={(e) => setNewAllergy(e.target.value)}
+                                    style={{
+                                        flex: 1,
+                                        minWidth: 220,
+                                        height: 38,
+                                        padding: "0 12px",
+                                        borderRadius: 10,
+                                        border: "1.5px solid #E4DDF0",
+                                        background: "#FBF9FD",
+                                        fontSize: 13,
+                                        color: "#11134C",
+                                    }}
+                                />
+                                <button
+                                    type="submit"
+                                    disabled={savingAllergy || !newAllergy.trim()}
+                                    style={{
+                                        height: 38,
+                                        padding: "0 14px",
+                                        borderRadius: 10,
+                                        border: "none",
+                                        background: "#462D77",
+                                        color: "#fff",
+                                        fontSize: 13,
+                                        fontWeight: 700,
+                                        display: "inline-flex",
+                                        alignItems: "center",
+                                        gap: 6,
+                                        cursor: savingAllergy ? "not-allowed" : "pointer",
+                                        opacity: savingAllergy || !newAllergy.trim() ? 0.65 : 1,
+                                    }}
+                                >
+                                    <Plus size={15} />
+                                    {savingAllergy ? "Salvando..." : "Adicionar alergia"}
+                                </button>
+                                {allergyError && (
+                                    <span style={{ width: "100%", fontSize: 12, color: "#B3261E", fontWeight: 700 }}>
+                                        {allergyError}
+                                    </span>
+                                )}
+                            </form>
                         )}
                     </Section>
 
@@ -406,6 +493,162 @@ export default function FichaMedica({ patient, overview }) {
                                     </div>
                                 ))}
                             </div>
+                        )}
+
+                        {patient?.id && (
+                            <form
+                                onSubmit={async (e) => {
+                                    e.preventDefault()
+                                    try {
+                                        setSavingMed(true)
+                                        setMedError("")
+                                        await addPatientMedication(patient.id, newMed)
+                                        setNewMed({ name: "", dosage: "", doctor: "", times: [""] })
+                                    } catch (err) {
+                                        setMedError(err?.message || "Erro ao salvar medicamento.")
+                                    } finally {
+                                        setSavingMed(false)
+                                    }
+                                }}
+                                style={{
+                                    display: "flex",
+                                    flexDirection: "column",
+                                    gap: 10,
+                                    marginTop: 14,
+                                    padding: 14,
+                                    borderRadius: 12,
+                                    border: "1.5px dashed #E4DDF0",
+                                    background: "#fff",
+                                }}
+                            >
+                                <span style={{ fontSize: 13, fontWeight: 800, color: "#11134C" }}>
+                                    Adicionar medicamento
+                                </span>
+                                <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+                                    <input
+                                        type="text"
+                                        placeholder="Nome (ex.: Losartana) *"
+                                        value={newMed.name}
+                                        maxLength={150}
+                                        onChange={(e) => setNewMed((m) => ({ ...m, name: e.target.value }))}
+                                        style={{ ...medInputStyle, flex: 2, minWidth: 180 }}
+                                    />
+                                    <input
+                                        type="text"
+                                        placeholder="Dosagem (ex.: 50mg)"
+                                        value={newMed.dosage}
+                                        maxLength={100}
+                                        onChange={(e) => setNewMed((m) => ({ ...m, dosage: e.target.value }))}
+                                        style={{ ...medInputStyle, flex: 1, minWidth: 130 }}
+                                    />
+                                    <input
+                                        type="text"
+                                        placeholder="Médico (opcional)"
+                                        value={newMed.doctor}
+                                        maxLength={150}
+                                        onChange={(e) => setNewMed((m) => ({ ...m, doctor: e.target.value }))}
+                                        style={{ ...medInputStyle, flex: 1, minWidth: 150 }}
+                                    />
+                                </div>
+
+                                <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                                    <span style={{ fontSize: 12, fontWeight: 700, color: "#55507A" }}>
+                                        Horários *
+                                    </span>
+                                    {newMed.times.map((t, idx) => (
+                                        <span key={idx} style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
+                                            <input
+                                                type="time"
+                                                value={t}
+                                                onChange={(e) =>
+                                                    setNewMed((m) => ({
+                                                        ...m,
+                                                        times: m.times.map((x, i) => (i === idx ? e.target.value : x)),
+                                                    }))
+                                                }
+                                                style={{ ...medInputStyle, width: 110 }}
+                                            />
+                                            {newMed.times.length > 1 && (
+                                                <button
+                                                    type="button"
+                                                    aria-label="Remover horário"
+                                                    onClick={() =>
+                                                        setNewMed((m) => ({
+                                                            ...m,
+                                                            times: m.times.filter((_, i) => i !== idx),
+                                                        }))
+                                                    }
+                                                    style={{
+                                                        width: 28,
+                                                        height: 28,
+                                                        borderRadius: 8,
+                                                        border: "1px solid #E4DDF0",
+                                                        background: "#fff",
+                                                        color: "#55507A",
+                                                        cursor: "pointer",
+                                                        display: "inline-flex",
+                                                        alignItems: "center",
+                                                        justifyContent: "center",
+                                                    }}
+                                                >
+                                                    <X size={14} />
+                                                </button>
+                                            )}
+                                        </span>
+                                    ))}
+                                    <button
+                                        type="button"
+                                        onClick={() => setNewMed((m) => ({ ...m, times: [...m.times, ""] }))}
+                                        style={{
+                                            height: 38,
+                                            padding: "0 12px",
+                                            borderRadius: 10,
+                                            border: "1.5px solid #E4DDF0",
+                                            background: "#fff",
+                                            color: "#462D77",
+                                            fontSize: 12,
+                                            fontWeight: 700,
+                                            cursor: "pointer",
+                                        }}
+                                    >
+                                        + Horário
+                                    </button>
+                                </div>
+
+                                <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+                                    <button
+                                        type="submit"
+                                        disabled={savingMed || !newMed.name.trim() || newMed.times.every((t) => !t)}
+                                        style={{
+                                            height: 38,
+                                            padding: "0 14px",
+                                            borderRadius: 10,
+                                            border: "none",
+                                            background: "#462D77",
+                                            color: "#fff",
+                                            fontSize: 13,
+                                            fontWeight: 700,
+                                            display: "inline-flex",
+                                            alignItems: "center",
+                                            gap: 6,
+                                            cursor: savingMed ? "not-allowed" : "pointer",
+                                            opacity:
+                                                savingMed || !newMed.name.trim() || newMed.times.every((t) => !t)
+                                                    ? 0.65
+                                                    : 1,
+                                        }}
+                                    >
+                                        <Plus size={15} />
+                                        {savingMed ? "Salvando..." : "Adicionar medicamento"}
+                                    </button>
+                                    <span style={{ fontSize: 12, color: "#55507A" }}>
+                                        Cada horário vira um lembrete no aplicativo do idoso.
+                                    </span>
+                                </div>
+                                {medError && (
+                                    <span style={{ fontSize: 12, color: "#B3261E", fontWeight: 700 }}>{medError}</span>
+                                )}
+                            </form>
                         )}
                     </Section>
 

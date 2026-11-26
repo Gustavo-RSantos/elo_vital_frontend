@@ -1,7 +1,7 @@
 export const API_CONFIG = {
-    baseURL: import.meta.env.VITE_API_URL|| "http://localhost:3000/api",
-    useMock: import.meta.env.VITE_USE_MOCK !== "false",
-    timeoutMs: 10000,
+    baseURL: (import.meta.env.VITE_API_URL || "http://localhost:8080").replace(/\/$/, ""),
+    useMock: import.meta.env.VITE_USE_MOCK === "true",
+    timeoutMs: 50000,
 }
 
 export const AUTH_STORAGE_KEYS = {

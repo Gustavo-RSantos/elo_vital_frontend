@@ -6,6 +6,7 @@ import {
     FileText,
     ChevronDown,
     User,
+    UserPlus,
     LogOut,
 } from "lucide-react"
 import BrandLogo from "../ui/BrandLogo.jsx"
@@ -25,6 +26,7 @@ export default function Sidebar({
                                     patients = [],
                                     selectedPatient,
                                     onSelectPatient,
+                                    onOpenNewPatient,
                                     currentUser = {
                                         name: "Ana Silva",
                                         role: "Familiar · Acesso total",
@@ -87,12 +89,21 @@ export default function Sidebar({
                 </div>
 
                 {/* Patient selector */}
-                {selectedPatient && (
+                <div
+                    style={{
+                        padding: "16px 12px",
+                        borderBottom: "1px solid rgba(255,255,255,0.08)",
+                        flexShrink: 0,
+                    }}
+                >
                     <div
                         style={{
-                            padding: "16px 12px",
-                            borderBottom: "1px solid rgba(255,255,255,0.08)",
-                            flexShrink: 0,
+                            display: "flex",
+                            alignItems: "center",
+                            justifyContent: "space-between",
+                            margin: "0 0 6px",
+                            paddingLeft: 8,
+                            paddingRight: 4,
                         }}
                     >
                         <p
@@ -102,13 +113,58 @@ export default function Sidebar({
                                 color: "rgba(255,255,255,0.35)",
                                 letterSpacing: "0.1em",
                                 textTransform: "uppercase",
-                                margin: "0 0 6px",
-                                paddingLeft: 8,
+                                margin: 0,
                             }}
                         >
                             Paciente
                         </p>
+                        {onOpenNewPatient && (
+                            <button
+                                type="button"
+                                onClick={onOpenNewPatient}
+                                title="Cadastrar novo paciente"
+                                style={{
+                                    background: "rgba(255,255,255,0.1)",
+                                    border: "none",
+                                    borderRadius: 6,
+                                    padding: "3px 7px",
+                                    color: "#fff",
+                                    fontSize: 10,
+                                    fontWeight: 700,
+                                    display: "inline-flex",
+                                    alignItems: "center",
+                                    gap: 4,
+                                    cursor: "pointer",
+                                }}
+                            >
+                                <UserPlus size={11} /> Novo
+                            </button>
+                        )}
+                    </div>
 
+                    {!selectedPatient ? (
+                        <button
+                            type="button"
+                            onClick={onOpenNewPatient}
+                            style={{
+                                width: "100%",
+                                background: "rgba(255,255,255,0.08)",
+                                border: "1px dashed rgba(255,255,255,0.25)",
+                                borderRadius: 10,
+                                padding: "10px 12px",
+                                display: "flex",
+                                alignItems: "center",
+                                justifyContent: "center",
+                                gap: 8,
+                                color: "#fff",
+                                fontSize: 12,
+                                fontWeight: 700,
+                                cursor: "pointer",
+                            }}
+                        >
+                            <UserPlus size={14} /> Cadastrar paciente
+                        </button>
+                    ) : (
                         <div style={{ position: "relative" }}>
                             <button
                                 type="button"
@@ -251,8 +307,8 @@ export default function Sidebar({
                                 </div>
                             )}
                         </div>
-                    </div>
-                )}
+                    )}
+                </div>
 
                 {/* Nav */}
                 <nav style={{ flex: 1, padding: "12px 12px", overflowY: "auto" }}>

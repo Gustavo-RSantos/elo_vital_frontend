@@ -9,11 +9,8 @@ import {
     User,
     ExternalLink,
 } from "lucide-react"
-import { usePatientData } from "../../context/PatientContext.jsx"
 
 export default function PainelDoDia({ patient, overview, onNavigate }) {
-    const { toggleReminderStatus } = usePatientData()
-
     const reminders = overview?.reminders ?? []
     const measurements = overview?.measurements ?? []
 
@@ -185,6 +182,17 @@ export default function PainelDoDia({ patient, overview, onNavigate }) {
                         </button>
                     </div>
 
+                    <p
+                        style={{
+                            margin: 0,
+                            padding: "10px 20px 0",
+                            fontSize: 12,
+                            color: "#55507A",
+                        }}
+                    >
+                        Os lembretes são marcados como feitos pelo idoso, no aplicativo.
+                    </p>
+
                     {/* Progress bar */}
                     <div
                         style={{
@@ -284,15 +292,6 @@ export default function PainelDoDia({ patient, overview, onNavigate }) {
                                 return (
                                     <div
                                         key={r.id}
-                                        onClick={() => toggleReminderStatus?.(r.id)}
-                                        role="button"
-                                        tabIndex={0}
-                                        onKeyDown={(e) => {
-                                            if (e.key === "Enter" || e.key === " ") {
-                                                e.preventDefault()
-                                                toggleReminderStatus?.(r.id)
-                                            }
-                                        }}
                                         style={{
                                             display: "flex",
                                             alignItems: "center",
@@ -301,7 +300,6 @@ export default function PainelDoDia({ patient, overview, onNavigate }) {
                                             borderBottom: "1px solid #FBF9FD",
                                             borderLeft: `5px solid ${color}`,
                                             background: isDone ? "#FBF9FD" : "#fff",
-                                            cursor: "pointer",
                                         }}
                                     >
                                         <div

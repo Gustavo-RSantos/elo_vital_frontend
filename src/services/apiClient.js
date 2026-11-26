@@ -13,9 +13,24 @@ export function getAuthToken() {
     return localStorage.getItem(AUTH_STORAGE_KEYS.token)
 }
 
+export function getStoredUser() {
+    try {
+        const raw = localStorage.getItem(AUTH_STORAGE_KEYS.user)
+        return raw ? JSON.parse(raw) : null
+    } catch {
+        return null
+    }
+}
+
 export function setAuthSession({ token, user }) {
-    if (token) localStorage.setItem(AUTH_STORAGE_KEYS.token, token)
-    if (user) localStorage.setItem(AUTH_STORAGE_KEYS.user, JSON.stringify(user))
+    if (token) {
+        localStorage.setItem(AUTH_STORAGE_KEYS.token, token)
+    } else {
+        localStorage.removeItem(AUTH_STORAGE_KEYS.token)
+    }
+    if (user) {
+        localStorage.setItem(AUTH_STORAGE_KEYS.user, JSON.stringify(user))
+    }
 }
 
 export function clearAuthSession() {
@@ -32,13 +47,15 @@ export async function apiRequest(endpoint, options = {}) {
     const token = !skipAuth ? getAuthToken() : null
 
     const finalHeaders = {
-        "Content-Type": "application/json",
+        ...(body !== undefined ? { "Content-Type": "application/json" } : {}),
         ...(token ? { Authorization: `Bearer ${token}` } : {}),
         ...headers,
     }
 
+    const normalizedEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`
+
     try {
-        const response = await fetch(`${API_CONFIG.baseURL}${endpoint}`, {
+        const response = await fetch(`${API_CONFIG.baseURL}${normalizedEndpoint}`, {
             method,
             headers: finalHeaders,
             body: body !== undefined ? JSON.stringify(body) : undefined,
@@ -46,14 +63,41 @@ export async function apiRequest(endpoint, options = {}) {
         })
 
         const contentType = response.headers.get("content-type") || ""
-        const payload = contentType.includes("application/json")
+        // A API (Spring ProblemDetail) responde erros como "application/problem+json"
+        const payload = /json/i.test(contentType)
             ? await response.json().catch(() => null)
             : await response.text().catch(() => null)
 
         if (!response.ok) {
+            const validationErrors =
+                payload && typeof payload === "object" && !Array.isArray(payload)
+                    ? Object.entries(payload)
+                          .filter(([k]) => !["message", "error", "status", "timestamp", "path"].includes(k))
+                          .map(([k, v]) => `${k}: ${v}`)
+                          .join(" | ")
+                    : ""
+
+            // Erros de validação da API: { detail, campos: { campo: "mensagem" } }
+            const fieldErrors =
+                payload && typeof payload === "object" && payload.campos && typeof payload.campos === "object"
+                    ? Object.entries(payload.campos)
+                          .map(([k, v]) => `${k}: ${v}`)
+                          .join(" | ")
+                    : ""
+
             const message =
-                (payload && (payload.message || payload.error)) ||
+                fieldErrors ||
+                (payload && (payload.message || payload.error || payload.detail)) ||
+                validationErrors ||
+                (typeof payload === "string" && payload.trim()) ||
                 `Erro na requisição (${response.status})`
+
+            // Token expirado/inválido (rotas autenticadas): encerra a sessão e avisa o App
+            if (response.status === 401 && !skipAuth) {
+                clearAuthSession()
+                window.dispatchEvent(new Event("elo-vital:unauthorized"))
+            }
+
             throw new ApiError(message, response.status, payload)
         }
 
@@ -64,7 +108,9 @@ export async function apiRequest(endpoint, options = {}) {
             throw new ApiError("A requisição excedeu o tempo limite.", 408)
         }
         throw new ApiError(
-            error?.message || "Falha de conexão com o servidor.",
+            error?.message === "Failed to fetch"
+                ? `Não foi possível conectar à API (${API_CONFIG.baseURL}). Verifique se o servidor está rodando na porta 8080.`
+                : error?.message || "Falha de conexão com o servidor.",
             0
         )
     } finally {
@@ -72,7 +118,6 @@ export async function apiRequest(endpoint, options = {}) {
     }
 }
 
-// Simula latência de rede no modo mock para já testar loading/skeletons
 export function mockDelay(data, ms = 250) {
     return new Promise((resolve) => setTimeout(() => resolve(structuredClone(data)), ms))
 }

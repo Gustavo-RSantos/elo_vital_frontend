@@ -88,8 +88,8 @@ export default function AuthScreen({ onAuthenticated }) {
             return
         }
 
-        if (registerForm.password.length < 6) {
-            setErrorMessage("A senha deve ter pelo menos 6 caracteres.")
+        if (registerForm.password.length < 8) {
+            setErrorMessage("A senha deve ter pelo menos 8 caracteres.")
             return
         }
 
@@ -123,20 +123,25 @@ export default function AuthScreen({ onAuthenticated }) {
 
         try {
             setDemoLoading(true)
-            const session = await authService.login({
+            const users = await authService.listUsers()
+            if (users.length > 0) {
+                const firstUser = users[0]
+                const session = await authService.login({
+                    email: firstUser.email,
+                    password: firstUser.senha || "demo-password",
+                })
+                onAuthenticated?.(session)
+                return
+            }
+
+            const session = await authService.register({
+                name: "Ana Silva",
                 email: "ana.silva@demo.elovital.com",
                 password: "demo-password",
+                role: "Familiar",
+                relation: "Filha",
             })
-            onAuthenticated?.({
-                ...session,
-                isDemo: true,
-                user: {
-                    ...session.user,
-                    name: "Ana Silva",
-                    role: "Familiar · Demonstração",
-                    initials: "AS",
-                },
-            })
+            onAuthenticated?.(session)
         } catch (err) {
             setErrorMessage(
                 err?.message || "Erro ao iniciar o acesso de demonstração.",
@@ -674,7 +679,7 @@ export default function AuthScreen({ onAuthenticated }) {
                                     <input
                                         type={showPassword ? "text" : "password"}
                                         autoComplete="new-password"
-                                        placeholder="Mínimo de 6 caracteres"
+                                        placeholder="Mínimo de 8 caracteres"
                                         value={registerForm.password}
                                         onChange={(e) =>
                                             setRegisterForm((prev) => ({
